@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Финансовый помощник</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            padding: 24px 20px 32px;
+        }
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            color: #1e3c72;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .balance-card {
+            background: #1e3c72;
+            color: white;
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        .balance-amount {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            flex: 1;
+            background: #f0f4fa;
+            border-radius: 20px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #4a627a;
+        }
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 24px 0;
+        }
+        button {
+            background: #f0f4fa;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #1e3c72;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        button:hover {
+            background: #e2e9f2;
+            transform: scale(0.97);
+        }
+        .action-panel {
+            background: #f9fbfd;
+            border-radius: 24px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0;
+        }
+        input {
+            flex: 2;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 40px;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #1e3c72;
+        }
+        .small-btn {
+            background: #1e3c72;
+            color: white;
+            padding: 12px 20px;
+        }
+        .danger {
+            background: #ffeeee;
+            color: #c0392b;
+        }
+        .success {
+            background: #e0f2e9;
+            color: #2e7d32;
+        }
+        .message {
+            margin-top: 16px;
+            font-size: 14px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 40px;
+            background: #eef2ff;
+            color: #1e3c72;
+        }
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #e2e8f0;
+        }
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: #7c8ba0;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>💰 Мой финансовый помощник</h1>
+
+    <!-- Баланс -->
+    <div class="balance-card">
+        <div class="balance-label">Текущий баланс</div>
+        <div class="balance-amount" id="balanceDisplay">0 ₽</div>
+        <div class="balance-label">Дневной план расходов: <span id="planDisplay">0</span> ₽</div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-value" id="todayExpense">0 ₽</div>
+            <div class="stat-label">Расходы сегодня</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="weekExpense">0 ₽</div>
+            <div class="stat-label">Расходы за 7 дней</div>
+        </div>
+    </div>
+
+    <!-- Кнопки действий (инлайн-стиль) -->
+    <div class="button-grid">
+        <button id="addExpenseBtn">➕ Добавить расход</button>
+        <button id="setBalanceBtn">🎯 Установить баланс</button>
+        <button id="incBalanceBtn">🔼 Увеличить баланс</button>
+        <button id="decBalanceBtn">🔽 Уменьшить баланс</button>
+        <button id="setPlanBtn">📅 Установить план</button>
+        <button id="showPlanBtn">📋 Текущий план</button>
+        <button id="resetBtn">🔄 Сбросить все данные</button>
+        <button id="helpBtn">🆘 Помощь</button>
+    </div>
+
+    <!-- Панель для ввода данных (появляется при нажатии) -->
+    <div class="action-panel" id="actionPanel" style="display: none;">
+        <div id="panelTitle" style="font-weight: bold; margin-bottom: 10px;"></div>
+        <div class="input-group" id="inputGroup">
+            <input type="number" id="amountInput" placeholder="Введите сумму" step="any">
+            <button id="submitActionBtn" class="small-btn">✅ Подтвердить</button>
+        </div>
+        <div id="extraInput" style="display: none;">
+            <input type="text" id="descInput" placeholder="Описание расхода (необязательно)">
+        </div>
+        <button id="cancelActionBtn" style="background: #ddd; margin-top: 8px;">Отмена</button>
+    </div>
+
+    <div id="messageArea" class="message"></div>
+    <footer>Данные сохраняются в браузере. Все операции безопасны.</footer>
+</div>
+
+<script>
+    // ------------------- МОДЕЛЬ ДАННЫХ -------------------
+    let financeData = {
+        balance: 0,
+        dailyPlan: 0,
+        expenses: []   // каждый элемент: { amount, description, date (ISO string) }
+    };
+
+    // Загрузка из localStorage
+    function loadData() {
+        const saved = localStorage.getItem('financeHelper');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                financeData = parsed;
+            } catch(e) { console.warn(e); }
+        }
+        // если старый формат без expenses, создаём пустой массив
+        if (!financeData.expenses) financeData.expenses = [];
+        if (financeData.balance === undefined) financeData.balance = 0;
+        if (financeData.dailyPlan === undefined) financeData.dailyPlan = 0;
+        saveData();
+    }
+
+    function saveData() {
+        localStorage.setItem('financeHelper', JSON.stringify(financeData));
+    }
+
+    // Добавить расход
+    function addExpense(amount, description = "") {
+        amount = parseFloat(amount);
+        if (isNaN(amount) || amount <= 0) {
+            showMessage("❌ Введите положительную сумму расхода", true);
+            return false;
+        }
+        if (financeData.balance < amount) {
+            showMessage("⚠️ Недостаточно средств на балансе!", true);
+            return false;
+        }
+        const todayStr = new Date().toISOString().slice(0,10);
+        financeData.expenses.push({
+            amount: amount,
+            description: description || "без описания",
+            date: todayStr
+        });
+        financeData.balance -= amount;
+        saveData();
+        updateUI();
+        showMessage(`✅ Расход ${amount} ₽ добавлен. Новый баланс: ${financeData.balance} ₽`);
+        return true;
+    }
+
+    // Установить баланс
+    function setBalance(newBalance) {
+        let val = parseFloat(newBalance);
+        if (isNaN(val)) {
+            showMessage("❌ Введите число", true);
+            return false;
+        }
+        financeData.balance = val;
+        saveData();
+        updateUI();
+        showMessage(`🎯 Баланс установлен на ${val} ₽`);
+        return true;
+    }
+
+    // Увеличить баланс
+    function increaseBalance(amount) {
+        let val = parseFloat(amount);
+        if (isNaN(val) || val <= 0) {
+            showMessage("❌ Введите положительную сумму", true);
+            return false;
+        }
+        financeData.balance += val;
+        saveData();
+        updateUI();
+        showMessage(`🔼 Баланс увеличен на ${val} ₽. Теперь: ${financeData.balance} ₽`);
+        return true;
+    }
+
+    // Уменьшить баланс (отдельная операция, не расход)
+    function decreaseBalance(amount) {
+        let val = parseFloat(amount);
+        if (isNaN(val) || val <= 0) {
+            showMessage("❌ Введите положительную сумму", true);
+            return false;
+        }
+        if (financeData.balance < val) {
+            showMessage("⚠️ Нельзя уменьшить баланс ниже нуля", true);
+            return false;
+        }
+        financeData.balance -= val;
+        saveData();
+        updateUI();
+        showMessage(`🔽 Баланс уменьшен на ${val} ₽. Теперь: ${financeData.balance} ₽`);
+        return true;
+    }
+
+    // Установить дневной план
+    function setDailyPlan(plan) {
+        let val = parseFloat(plan);
+        if (isNaN(val) || val < 0) {
+            showMessage("❌ Введите неотрицательное число", true);
+            return false;
+        }
+        financeData.dailyPlan = val;
+        saveData();
+        updateUI();
+        showMessage(`📅 Дневной план расходов: ${val} ₽`);
+        return true;
+    }
+
+    // Статистика за сегодня
+    function getTodayTotal() {
+        const today = new Date().toISOString().slice(0,10);
+        let total = 0;
+        for (let exp of financeData.expenses) {
+            if (exp.date === today) total += exp.amount;
+        }
+        return total;
+    }
+
+    // Статистика за последние 7 дней
+    function getWeekTotal() {
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        const weekAgoStr = weekAgo.toISOString().slice(0,10);
+        let total = 0;
+        for (let exp of financeData.expenses) {
+            if (exp.date >= weekAgoStr) total += exp.amount;
+        }
+        return total;
+    }
+
+    // Показать текущий план
+    function showCurrentPlan() {
+        showMessage(`📋 Текущий дневной план: ${financeData.dailyPlan} ₽`);
+    }
+
+    // Сброс всех данных
+    function resetAll() {
+        if (confirm("⚠️ ВНИМАНИЕ! Все данные (баланс, расходы, план) будут удалены без возможности восстановления. Продолжить?")) {
+            financeData = {
+                balance: 0,
+                dailyPlan: 0,
+                expenses: []
+            };
+            saveData();
+            updateUI();
+            showMessage("🔄 Все данные сброшены. Начните с установки баланса.");
+        }
+    }
+
+    // Помощь
+    function showHelp() {
+        showMessage("🆘 Функции:\n💰 Баланс показывает текущие деньги.\n➕ Добавить расход – списывает с баланса.\n🎯 Установить баланс – задаёт новое значение.\n🔼🔽 Увеличить/уменьшить баланс на сумму.\n📅 Установить план – лимит на день.\n📋 Текущий план – показать лимит.\n📊 Статистика обновляется автоматически.\n🔄 Сброс – удаляет всю историю.");
+    }
+
+    // Обновить весь UI (баланс, планы, статистику)
+    function updateUI() {
+        document.getElementById('balanceDisplay').innerText = financeData.balance.toFixed(2) + ' ₽';
+        document.getElementById('planDisplay').innerText = financeData.dailyPlan.toFixed(2);
+        document.getElementById('todayExpense').innerText = getTodayTotal().toFixed(2) + ' ₽';
+        document.getElementById('weekExpense').innerText = getWeekTotal().toFixed(2) + ' ₽';
+    }
+
+    function showMessage(msg, isError = false) {
+        const msgDiv = document.getElementById('messageArea');
+        msgDiv.innerText = msg;
+        msgDiv.style.background = isError ? '#ffe6e5' : '#e0f2e9';
+        msgDiv.style.color = isError ? '#b91c1c' : '#14532d';
+        setTimeout(() => {
+            if (document.getElementById('messageArea').innerText === msg) {
+                document.getElementById('messageArea').innerText = '';
+                msgDiv.style.background = '#eef2ff';
+            }
+        }, 3500);
+    }
+
+    // ---------- Управление панелью действий (инлайн-диалоги) ----------
+    let currentAction = null; // 'addExpense', 'setBalance', 'incBalance', 'decBalance', 'setPlan'
+    
+    function showActionPanel(action, title) {
+        currentAction = action;
+        document.getElementById('panelTitle').innerText = title;
+        document.getElementById('amountInput').value = '';
+        // Для расхода показываем поле описания, для остальных скрываем
+        if (action === 'addExpense') {
+            document.getElementById('extraInput').style.display = 'block';
+        } else {
+            document.getElementById('extraInput').style.display = 'none';
+        }
+        document.getElementById('actionPanel').style.display = 'block';
+    }
+
+    function hideActionPanel() {
+        document.getElementById('actionPanel').style.display = 'none';
+        currentAction = null;
+    }
+
+    function submitAction() {
+        const amountVal = document.getElementById('amountInput').value;
+        if (!amountVal) {
+            showMessage("Введите сумму", true);
+            return;
+        }
+        let description = '';
+        if (currentAction === 'addExpense') {
+            description = document.getElementById('descInput').value.trim();
+            if (description === '') description = 'без описания';
+            addExpense(amountVal, description);
+        } else if (currentAction === 'setBalance') {
+            setBalance(amountVal);
+        } else if (currentAction === 'incBalance') {
+            increaseBalance(amountVal);
+        } else if (currentAction === 'decBalance') {
+            decreaseBalance(amountVal);
+        } else if (currentAction === 'setPlan') {
+            setDailyPlan(amountVal);
+        }
+        hideActionPanel();
+        updateUI();
+    }
+
+    // ---------- ИНИЦИАЛИЗАЦИЯ И КНОПКИ ----------
+    document.addEventListener('DOMContentLoaded', () => {
+        loadData();
+        updateUI();
+
+        // Навешиваем обработчики на кнопки главного меню
+        document.getElementById('addExpenseBtn').onclick = () => showActionPanel('addExpense', '➕ Добавить расход (сумма)');
+        document.getElementById('setBalanceBtn').onclick = () => showActionPanel('setBalance', '🎯 Установить новый баланс');
+        document.getElementById('incBalanceBtn').onclick = () => showActionPanel('incBalance', '🔼 Увеличить баланс на сумму');
+        document.getElementById('decBalanceBtn').onclick = () => showActionPanel('decBalance', '🔽 Уменьшить баланс на сумму');
+        document.getElementById('setPlanBtn').onclick = () => showActionPanel('setPlan', '📅 Установить дневной план');
+        document.getElementById('showPlanBtn').onclick = () => showCurrentPlan();
+        document.getElementById('resetBtn').onclick = () => resetAll();
+        document.getElementById('helpBtn').onclick = () => showHelp();
+
+        document.getElementById('submitActionBtn').onclick = submitAction;
+        document.getElementById('cancelActionBtn').onclick = () => hideActionPanel();
+
+        // Дополнительно: при нажатии Enter в поле суммы
+        document.getElementById('amountInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') submitAction();
+        });
+    });
+</script>
+</body>
+</html>
